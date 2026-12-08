@@ -2551,7 +2551,7 @@ function caGetOccurrences(person) {
     if (hasWU && d <= lastWU) return;   // only occurrences since the last write-up
     const ed = parseDate(d); if (!ed) return; ed.setHours(0,0,0,0);
     if (ed < sixMo || ed > today) return; // nothing older than 6 months
-    out.push({ date: d, pts, label: caOccurrenceLabel(pts, notes[d] || '') });
+    out.push({ date: d, pts, label: caOccurrenceLabel(pts, notes[d] || '', v) });
   });
   return out;
 }
@@ -2567,11 +2567,12 @@ function caGetPriorCycles(person) {
     // write-ups delivered before the tracker had the data: occurrences saved under person.priorWriteups[date]
     if (stages[val]) { const saved = (person.priorWriteups || {})[d]; chain.push({ marker: stages[val], date: d, occurrences: (!bucket.length && saved && saved.occurrences) ? saved.occurrences : bucket }); bucket = []; }
     else if (['completed','terminated','term'].includes(val)) { chain = []; bucket = []; }
-    else { const pts = getPoints(v); if (pts) bucket.push({ date: d, pts, label: caOccurrenceLabel(pts, notes[d] || '') }); }
+    else { const pts = getPoints(v); if (pts) bucket.push({ date: d, pts, label: caOccurrenceLabel(pts, notes[d] || '', v) }); }
   });
   return chain;
 }
-function caOccurrenceLabel(pts, note) {
+function caOccurrenceLabel(pts, note, v) {
+  if (/^nc\s*\/?\s*ns$/i.test(String(v || '').trim())) return 'No Call/No Show';
   if (pts >= 1) return /no.?call|ncns/i.test(note) ? 'No Call/No Show' : 'Call Out';
   let mins = null;
   const shift = (note.match(/Shift:\s*([^|]+)/i) || [])[1], clock = (note.match(/Clocked:\s*([^|]+)/i) || [])[1];
